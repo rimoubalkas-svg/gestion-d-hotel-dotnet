@@ -1,0 +1,34 @@
+@model HotelManagement.Models.AdminLoginViewModel
+@{
+    ViewData["Title"] = "Admin Login";
+}
+
+<div class="client-login-container">
+    <div class="client-login-content">
+        <h2 class="client-login-title">Sign in to access the admin dashboard and manage the hotel system.</h2>
+        
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success" style="background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <form asp-action="Login" asp-controller="Admin" method="post" class="login-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger" style="color: red; margin-bottom: 15px;"></div>
+            
+            <div class="form-group">
+                <label asp-for="UsernameOrEmail">Username OR Email</label>
+                <input asp-for="UsernameOrEmail" class="form-input" />
+                <span asp-validation-for="UsernameOrEmail" class="text-danger" style="color: red;"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" class="form-input" />
+                <span asp-validation-for="Password" class="text-danger" style="color: red;"></span>
+            </div>
+            <button type="submit" class="login-button">Login</button>
+        </form>
+    </div>
+</div>
+

@@ -1,0 +1,75 @@
+@using HotelManagement.Models
+@{
+    ViewData["Title"] = "Modify Reservation";
+    var reservation = ViewBag.Reservation as Reservation;
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Client")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Client Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("BookRoom", "Client")" class="dashboard-nav-link">Réserver une chambre</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MyReservations", "Client")" class="dashboard-nav-link">Mes réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ServicesSupplementaires", "Client")" class="dashboard-nav-link">Services supplémentaires</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("AideSupport", "Client")" class="dashboard-nav-link">Aide / Support</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("Facture", "Client")" class="dashboard-nav-link">Facture</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Client")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Client" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <div class="modify-reservation-container">
+                <h2 class="modify-reservation-title">Modify Reservation: @reservation.BookingReference</h2>
+                
+                <div class="reservation-summary-card">
+                    <h3>@reservation.RoomName - @reservation.Category</h3>
+                    <p>@reservation.CheckInDate.ToString("dd MMM yyyy") - @reservation.CheckOutDate.ToString("dd MMM yyyy")</p>
+                    <p>Total: €@reservation.TotalAmount.ToString("F2")</p>
+                </div>
+
+                <form asp-action="ModifyReservation" asp-controller="Client" method="post" class="modify-reservation-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="bookingReference" value="@reservation.BookingReference" />
+
+                    <div class="form-group">
+                        <label for="duringStayNotes" class="booking-label">During Stay Notes:</label>
+                        <textarea id="duringStayNotes" name="duringStayNotes" class="booking-textarea" rows="4" placeholder="Any notes or requests for during your stay..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="specialRequests" class="booking-label">Special Requests:</label>
+                        <textarea id="specialRequests" name="specialRequests" class="booking-textarea" rows="4" placeholder="Any special requests..."></textarea>
+                    </div>
+
+                    <div class="modify-reservation-buttons">
+                        <a href="@Url.Action("MyReservations", "Client")" class="booking-back-button" style="text-decoration: none; display: inline-block;">Cancel</a>
+                        <button type="submit" class="booking-next-button">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+

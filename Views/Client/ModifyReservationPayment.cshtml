@@ -1,0 +1,88 @@
+@{
+    ViewData["Title"] = "Payment for Modifications";
+    string bookingReference = ViewBag.BookingReference;
+    decimal additionalCharges = ViewBag.AdditionalCharges;
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Client")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Client Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("BookRoom", "Client")" class="dashboard-nav-link">Réserver une chambre</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MyReservations", "Client")" class="dashboard-nav-link">Mes réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ServicesSupplementaires", "Client")" class="dashboard-nav-link">Services supplémentaires</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("AideSupport", "Client")" class="dashboard-nav-link">Aide / Support</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("Facture", "Client")" class="dashboard-nav-link">Facture</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Client")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Client" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <div class="modify-payment-container">
+                <h2 class="modify-payment-title">Payment for Modifications</h2>
+                
+                <div class="payment-summary">
+                    <p class="payment-amount-label">Additional Charges:</p>
+                    <p class="payment-amount">€@additionalCharges.ToString("F2")</p>
+                </div>
+
+                <form asp-action="ProcessModificationPayment" asp-controller="Client" method="post" class="modify-payment-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="bookingReference" value="@bookingReference" />
+                    <input type="hidden" name="duringStayNotes" value="@ViewBag.DuringStayNotes" />
+                    <input type="hidden" name="specialRequests" value="@ViewBag.SpecialRequests" />
+                    <input type="hidden" name="additionalCharges" value="@additionalCharges" />
+
+                    <div class="form-group">
+                        <label for="cardNumber" class="booking-label">Card Number:</label>
+                        <input type="text" id="cardNumber" name="cardNumber" class="booking-input" placeholder="Enter card number" required maxlength="19" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cardName" class="booking-label">Cardholder Name:</label>
+                        <input type="text" id="cardName" name="cardName" class="booking-input" placeholder="Name on card" required />
+                    </div>
+
+                    <div class="modify-payment-buttons">
+                        <a href="@Url.Action("MyReservations", "Client")" class="booking-back-button" style="text-decoration: none; display: inline-block;">Cancel</a>
+                        <button type="submit" class="booking-submit-button">Pay €@additionalCharges.ToString("F2")</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Format card number input
+        document.getElementById('cardNumber').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            e.target.value = formattedValue;
+        });
+    </script>
+}
+

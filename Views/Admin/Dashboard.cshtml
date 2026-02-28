@@ -1,0 +1,40 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <h2 class="dashboard-sidebar-title">Admin Dashboard</h2>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionChambres", "Admin")" class="dashboard-nav-link">Gestion des chambres</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionServices", "Admin")" class="dashboard-nav-link">Gestion des services</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReservations", "Admin")" class="dashboard-nav-link">Gestion des réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReceptionnistes", "Admin")" class="dashboard-nav-link">Gestion des réceptionnistes</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ListeUtilisateurs", "Admin")" class="dashboard-nav-link">Liste des utilisateurs</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Admin" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <p class="dashboard-welcome-text">Welcome to the Admin Dashboard. Manage your hotel system from here.</p>
+        </div>
+    </div>
+</div>
+

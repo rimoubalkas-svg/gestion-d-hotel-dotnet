@@ -1,0 +1,197 @@
+@{
+    ViewData["Title"] = "Gestion des réservations";
+    var reservations = ViewBag.Reservations as List<HotelManagement.Models.ReservationEntity> ?? new List<HotelManagement.Models.ReservationEntity>();
+    var searchClient = ViewBag.SearchClient as string ?? "";
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Receptionniste")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Réceptionniste Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReservations", "Receptionniste")" class="dashboard-nav-link active">Gestion des réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("DisponibiliteChambres", "Receptionniste")" class="dashboard-nav-link">Disponibilité des chambres</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Receptionniste")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Receptionniste" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <h2 class="dashboard-welcome-text" style="margin-bottom: 2rem;">Gestion des réservations</h2>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success" style="background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-error" style="background-color: #f44336; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+
+            <!-- Search Form -->
+            <div class="filter-container" style="background: rgba(255, 255, 255, 0.1); padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem; backdrop-filter: blur(10px);">
+                <form method="get" asp-action="GestionReservations" class="filter-form">
+                    <div style="display: flex; gap: 1rem; align-items: end;">
+                        <div class="form-group" style="margin: 0; flex: 1;">
+                            <label for="searchClient" style="color: white; font-weight: 600; margin-bottom: 0.5rem; display: block;">Rechercher par nom client, email ou référence</label>
+                            <input type="text" id="searchClient" name="searchClient" value="@searchClient" class="form-input" placeholder="Nom client, email ou référence de réservation" />
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button type="submit" class="login-button" style="padding: 0.75rem 1.5rem;">Rechercher</button>
+                            <a href="@Url.Action("GestionReservations", "Receptionniste")" class="cancel-button" style="padding: 0.75rem 1.5rem; text-align: center;">Réinitialiser</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            @if (reservations.Any())
+            {
+                <div class="reservations-table-container">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>Référence</th>
+                                <th>Client</th>
+                                <th>Email</th>
+                                <th>Chambre</th>
+                                <th>Check-in</th>
+                                <th>Check-out</th>
+                                <th>Nuits</th>
+                                <th>Montant total</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var reservation in reservations)
+                            {
+                                <tr>
+                                    <td><strong>@reservation.BookingReference</strong></td>
+                                    <td>@(reservation.UserName ?? "N/A")</td>
+                                    <td>@(reservation.UserEmail ?? "N/A")</td>
+                                    <td>@reservation.RoomName (@reservation.RoomId)</td>
+                                    <td>@reservation.CheckInDate.ToString("dd/MM/yyyy")</td>
+                                    <td>@reservation.CheckOutDate.ToString("dd/MM/yyyy")</td>
+                                    <td>@reservation.Nights</td>
+                                    <td>€@reservation.TotalAmount.ToString("F2")</td>
+                                    <td>
+                                        <a href="@Url.Action("ModifierReservation", "Receptionniste", new { id = reservation.Id })" class="action-button edit-button" style="text-decoration: none; display: inline-block; padding: 0.5rem 1rem;">Modifier</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p style="color: white; text-align: center; margin-top: 2rem;">Aucune réservation trouvée.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .filter-container {
+        margin-bottom: 2rem;
+    }
+
+    .filter-form {
+        width: 100%;
+    }
+
+    .reservations-table-container {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 1.5rem;
+        backdrop-filter: blur(10px);
+        overflow-x: auto;
+    }
+
+    .users-table {
+        width: 100%;
+        border-collapse: collapse;
+        color: white;
+    }
+
+    .users-table thead {
+        background: rgba(212, 175, 55, 0.3);
+    }
+
+    .users-table th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.5);
+        white-space: nowrap;
+    }
+
+    .users-table td {
+        padding: 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .users-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .action-button {
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .edit-button {
+        background: rgba(33, 150, 243, 0.3);
+        color: #64b5f6;
+        border: 1px solid rgba(33, 150, 243, 0.5);
+    }
+
+    .edit-button:hover {
+        background: rgba(33, 150, 243, 0.5);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    @@media (max-width: 768px) {
+        .filter-form > div {
+            flex-direction: column !important;
+        }
+
+        .reservations-table-container {
+            padding: 1rem;
+        }
+
+        .users-table {
+            font-size: 0.9rem;
+        }
+
+        .users-table th,
+        .users-table td {
+            padding: 0.75rem 0.5rem;
+        }
+    }
+</style>
+

@@ -1,0 +1,135 @@
+@using HotelManagement.Models
+@{
+    ViewData["Title"] = "Mon profil";
+    var user = ViewBag.User as ApplicationUser;
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Receptionniste")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Réceptionniste Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReservations", "Receptionniste")" class="dashboard-nav-link">Gestion des réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("DisponibiliteChambres", "Receptionniste")" class="dashboard-nav-link">Disponibilité des chambres</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Receptionniste")" class="dashboard-nav-link active">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Receptionniste" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <h2 class="dashboard-welcome-text" style="margin-bottom: 2rem;">Mon profil</h2>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success" style="background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-error" style="background-color: #f44336; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+
+            @if (user != null)
+            {
+                <div class="profile-container" style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 10px; backdrop-filter: blur(10px);">
+                    <div id="profileView">
+                        <div class="profile-info-item" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(255, 255, 255, 0.05); border-radius: 5px;">
+                            <label style="color: #d4af37; font-weight: 600; display: block; margin-bottom: 0.5rem;">Nom d'utilisateur</label>
+                            <p style="color: white; font-size: 1.1rem; margin: 0;">@user.UserName</p>
+                        </div>
+                        <div class="profile-info-item" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(255, 255, 255, 0.05); border-radius: 5px;">
+                            <label style="color: #d4af37; font-weight: 600; display: block; margin-bottom: 0.5rem;">Email</label>
+                            <p style="color: white; font-size: 1.1rem; margin: 0;">@(user.Email ?? "Non spécifié")</p>
+                        </div>
+                        <div class="profile-info-item" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(255, 255, 255, 0.05); border-radius: 5px;">
+                            <label style="color: #d4af37; font-weight: 600; display: block; margin-bottom: 0.5rem;">Mot de passe</label>
+                            <p style="color: white; font-size: 1.1rem; margin: 0;">••••••••</p>
+                        </div>
+                        <button onclick="showEditForm()" class="login-button" style="margin-top: 1rem;">Modifier</button>
+                    </div>
+
+                    <div id="profileEditForm" style="display: none;">
+                        <form asp-action="MonProfil" asp-controller="Receptionniste" method="post" class="admin-form">
+                            @Html.AntiForgeryToken()
+                            <div class="form-group">
+                                <label for="username">Nom d'utilisateur</label>
+                                <input type="text" id="username" name="username" value="@user.UserName" class="form-input" />
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email</label>
+                                <input type="email" id="email" name="email" value="@user.Email" class="form-input" />
+                            </div>
+                            <div class="form-group">
+                                <label for="currentPassword">Mot de passe actuel</label>
+                                <input type="password" id="currentPassword" name="currentPassword" class="form-input" placeholder="Laissez vide pour ne pas changer" />
+                            </div>
+                            <div class="form-group">
+                                <label for="newPassword">Nouveau mot de passe</label>
+                                <input type="password" id="newPassword" name="newPassword" class="form-input" placeholder="Laissez vide pour ne pas changer" />
+                                <small style="color: rgba(255, 255, 255, 0.7); display: block; margin-top: 0.5rem;">
+                                    Si vous souhaitez changer le mot de passe, remplissez les deux champs ci-dessus.
+                                </small>
+                            </div>
+                            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                                <button type="submit" class="login-button">Enregistrer</button>
+                                <button type="button" onclick="hideEditForm()" class="cancel-button">Annuler</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .cancel-button {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 0.75rem 1.5rem;
+        border-radius: 5px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-block;
+        text-align: center;
+        cursor: pointer;
+    }
+
+    .cancel-button:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+</style>
+
+<script>
+    function showEditForm() {
+        document.getElementById('profileView').style.display = 'none';
+        document.getElementById('profileEditForm').style.display = 'block';
+    }
+
+    function hideEditForm() {
+        document.getElementById('profileView').style.display = 'block';
+        document.getElementById('profileEditForm').style.display = 'none';
+    }
+</script>
+

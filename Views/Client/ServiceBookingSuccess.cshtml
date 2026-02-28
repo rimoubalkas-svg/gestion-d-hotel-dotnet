@@ -1,0 +1,66 @@
+@{
+    ViewData["Title"] = "Service Booking Confirmed";
+    string serviceBookingReference = ViewBag.ServiceBookingReference;
+    string serviceName = ViewBag.ServiceName;
+    decimal price = ViewBag.Price;
+    string reservationReference = ViewBag.ReservationReference;
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Client")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Client Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("BookRoom", "Client")" class="dashboard-nav-link">Réserver une chambre</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MyReservations", "Client")" class="dashboard-nav-link">Mes réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ServicesSupplementaires", "Client")" class="dashboard-nav-link">Services supplémentaires</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("AideSupport", "Client")" class="dashboard-nav-link">Aide / Support</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("Facture", "Client")" class="dashboard-nav-link">Facture</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Client")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Client" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <div class="booking-success-container">
+                <div class="booking-success-icon">✓</div>
+                <h2 class="booking-success-title">Service Booked Successfully!</h2>
+                <div class="booking-success-details">
+                    <p class="booking-success-reference">
+                        <strong>Service Booking Reference:</strong> <span class="reference-number">@serviceBookingReference</span>
+                    </p>
+                    <div class="booking-success-info">
+                        <p><strong>Service:</strong> @serviceName</p>
+                        <p><strong>Amount:</strong> €@price.ToString("F2")</p>
+                        <p><strong>Linked to Reservation:</strong> @reservationReference</p>
+                    </div>
+                </div>
+                <div class="booking-success-actions">
+                    <a href="@Url.Action("MyReservations", "Client")" class="booking-success-button">View Reservations</a>
+                    <a href="@Url.Action("ServicesSupplementaires", "Client")" class="booking-success-button-secondary">Book Another Service</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

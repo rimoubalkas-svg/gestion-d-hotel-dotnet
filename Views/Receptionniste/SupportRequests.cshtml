@@ -1,0 +1,122 @@
+@{
+    ViewData["Title"] = "Demandes de support";
+    var requests = ViewBag.SupportRequests as List<HotelManagement.Models.SupportRequestEntity> ?? new List<HotelManagement.Models.SupportRequestEntity>();
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Receptionniste")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Réceptionniste Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReservations", "Receptionniste")" class="dashboard-nav-link">Gestion des réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("DisponibiliteChambres", "Receptionniste")" class="dashboard-nav-link">Disponibilité des chambres</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Receptionniste")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Receptionniste" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <h2 class="dashboard-welcome-text" style="margin-bottom: 2rem;">Demandes de support</h2>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success" style="background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-error" style="background-color: #f44336; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+
+            @if (requests.Any())
+            {
+                <div class="support-requests-container" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    @foreach (var request in requests)
+                    {
+                        <div class="support-request-card" style="background: rgba(255, 255, 255, 0.1); padding: 1.5rem; border-radius: 10px; backdrop-filter: blur(10px); border-left: 4px solid @(request.IsConfirmed ? "#4CAF50" : "#FF9800");">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                                <div style="flex: 1;">
+                                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                                        <h3 style="color: #d4af37; margin: 0; font-size: 1.2rem;">@(request.UserName ?? "Client inconnu")</h3>
+                                        @if (!request.IsConfirmed)
+                                        {
+                                            <span style="background: rgba(255, 152, 0, 0.3); color: #FF9800; padding: 0.25rem 0.75rem; border-radius: 15px; font-size: 0.85rem; font-weight: 600; border: 1px solid rgba(255, 152, 0, 0.5);">
+                                                En attente
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span style="background: rgba(76, 175, 80, 0.3); color: #4CAF50; padding: 0.25rem 0.75rem; border-radius: 15px; font-size: 0.85rem; font-weight: 600; border: 1px solid rgba(76, 175, 80, 0.5);">
+                                                ✓ Confirmée
+                                            </span>
+                                        }
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(request.UserEmail))
+                                    {
+                                        <p style="color: rgba(255, 255, 255, 0.7); margin: 0 0 0.5rem 0; font-size: 0.9rem;">@request.UserEmail</p>
+                                    }
+                                    <p style="color: rgba(255, 255, 255, 0.6); margin: 0; font-size: 0.85rem;">
+                                        Reçue le @request.CreatedAt.ToString("dd/MM/yyyy à HH:mm")
+                                    </p>
+                                    @if (request.IsConfirmed && request.ConfirmedAt.HasValue)
+                                    {
+                                        <p style="color: rgba(76, 175, 80, 0.8); margin: 0.25rem 0 0 0; font-size: 0.85rem;">
+                                            Confirmée le @request.ConfirmedAt.Value.ToString("dd/MM/yyyy à HH:mm") par @(request.ConfirmedBy ?? "Réceptionniste")
+                                        </p>
+                                    }
+                                </div>
+                                @if (!request.IsConfirmed)
+                                {
+                                    <form asp-action="ConfirmerDemande" asp-controller="Receptionniste" method="post" style="margin: 0;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@request.Id" />
+                                        <button type="submit" style="background: rgba(76, 175, 80, 0.3); color: #4CAF50; border: 1px solid rgba(76, 175, 80, 0.5); padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;">
+                                            ✓ Confirmer
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                            <div style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: 5px; margin-top: 1rem;">
+                                <p style="color: white; margin: 0; line-height: 1.6;">@request.Message</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p style="color: white; text-align: center; margin-top: 2rem;">Aucune demande de support trouvée.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .support-request-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .support-request-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+</style>
+

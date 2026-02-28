@@ -1,0 +1,194 @@
+@using HotelManagement.Models
+@{
+    ViewData["Title"] = "Mes réservations";
+    var reservations = ViewBag.Reservations as List<Reservation> ?? new List<Reservation>();
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Client")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Client Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("BookRoom", "Client")" class="dashboard-nav-link">Réserver une chambre</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MyReservations", "Client")" class="dashboard-nav-link active">Mes réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ServicesSupplementaires", "Client")" class="dashboard-nav-link">Services supplémentaires</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("AideSupport", "Client")" class="dashboard-nav-link">Aide / Support</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("Facture", "Client")" class="dashboard-nav-link">Facture</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Client")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Client" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <h2 class="reservations-page-title">My Reservations</h2>
+            
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success" style="background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            @if (reservations.Count == 0)
+            {
+                <div class="no-reservations">
+                    <p style="color: white; font-size: 1.2rem; text-align: center; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);">You have no upcoming reservations.</p>
+                </div>
+            }
+            else
+            {
+                <div class="reservations-container">
+                    @foreach (var reservation in reservations)
+                    {
+                        <div class="keycard-wrapper">
+                            <div class="keycard" data-booking-reference="@reservation.BookingReference">
+                                <!-- Front of Keycard -->
+                                <div class="keycard-front">
+                                    <div class="keycard-header">
+                                        <h3 class="keycard-room-name">@reservation.RoomName</h3>
+                                        <span class="keycard-reference">@reservation.BookingReference</span>
+                                    </div>
+                                    <div class="keycard-body">
+                                        <div class="keycard-image-container">
+                                            <img src="~/images/@reservation.Image" alt="@reservation.RoomName" class="keycard-image" />
+                                        </div>
+                                        <div class="keycard-info">
+                                            <p class="keycard-category">@reservation.Category</p>
+                                            <p class="keycard-dates">
+                                                @reservation.CheckInDate.ToString("dd MMM yyyy") - @reservation.CheckOutDate.ToString("dd MMM yyyy")
+                                            </p>
+                                            <p class="keycard-time-until" data-checkin="@reservation.CheckInDate.ToString("yyyy-MM-ddTHH:mm:ss")">
+                                                <span class="time-label">Time until check-in:</span>
+                                                <span class="time-countdown" id="countdown-@reservation.BookingReference"></span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="keycard-footer">
+                                        <button class="keycard-flip-button" onclick="flipCard('@reservation.BookingReference')">View Details</button>
+                                    </div>
+                                </div>
+
+                                <!-- Back of Keycard -->
+                                <div class="keycard-back">
+                                    <div class="keycard-back-header">
+                                        <h4>Reservation Details</h4>
+                                        <button class="keycard-flip-back" onclick="flipCard('@reservation.BookingReference')">✕</button>
+                                    </div>
+                                    <div class="keycard-back-body">
+                                        <div class="keycard-detail-item">
+                                            <strong>Booking Reference:</strong>
+                                            <span>@reservation.BookingReference</span>
+                                        </div>
+                                        <div class="keycard-detail-item">
+                                            <strong>Room:</strong>
+                                            <span>@reservation.RoomName</span>
+                                        </div>
+                                        <div class="keycard-detail-item">
+                                            <strong>Category:</strong>
+                                            <span>@reservation.Category</span>
+                                        </div>
+                                        <div class="keycard-detail-item">
+                                            <strong>Check-in:</strong>
+                                            <span>@reservation.CheckInDate.ToString("dd MMM yyyy")</span>
+                                        </div>
+                                        <div class="keycard-detail-item">
+                                            <strong>Check-out:</strong>
+                                            <span>@reservation.CheckOutDate.ToString("dd MMM yyyy")</span>
+                                        </div>
+                                        <div class="keycard-detail-item">
+                                            <strong>Nights:</strong>
+                                            <span>@reservation.Nights</span>
+                                        </div>
+                                        <div class="keycard-detail-item">
+                                            <strong>Price per Night:</strong>
+                                            <span>€@reservation.PricePerNight</span>
+                                        </div>
+                                        <div class="keycard-detail-item">
+                                            <strong>Total Amount:</strong>
+                                            <span>€@reservation.TotalAmount.ToString("F2")</span>
+                                        </div>
+                                        @if (!string.IsNullOrWhiteSpace(reservation.SpecialRequests))
+                                        {
+                                            <div class="keycard-detail-item">
+                                                <strong>Special Requests:</strong>
+                                                <span>@reservation.SpecialRequests</span>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="keycard-back-footer">
+                                        <form asp-action="ModifyReservation" asp-controller="Client" method="get" style="display: inline;">
+                                            <input type="hidden" name="bookingReference" value="@reservation.BookingReference" />
+                                            <button type="submit" class="keycard-action-button modify-button">Modify</button>
+                                        </form>
+                                        <form asp-action="CancelReservation" asp-controller="Client" method="post" style="display: inline;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="bookingReference" value="@reservation.BookingReference" />
+                                            <button type="submit" class="keycard-action-button cancel-button" onclick="return confirm('Are you sure you want to cancel this reservation?');">Cancel</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function flipCard(bookingReference) {
+            const keycard = document.querySelector(`[data-booking-reference="${bookingReference}"]`);
+            keycard.classList.toggle('flipped');
+        }
+
+        // Countdown timers
+        function updateCountdowns() {
+            const countdownElements = document.querySelectorAll('.time-countdown');
+            
+            countdownElements.forEach(element => {
+                const keycard = element.closest('.keycard');
+                const checkInStr = keycard.querySelector('.time-until').getAttribute('data-checkin');
+                const checkInDate = new Date(checkInStr);
+                const now = new Date();
+                const diff = checkInDate - now;
+
+                if (diff > 0) {
+                    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    
+                    element.textContent = `${days}d ${hours}h ${minutes}m`;
+                } else {
+                    element.textContent = 'Check-in time has passed';
+                }
+            });
+        }
+
+        // Update countdown every minute
+        updateCountdowns();
+        setInterval(updateCountdowns, 60000);
+    </script>
+}
+

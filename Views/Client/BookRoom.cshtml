@@ -1,0 +1,125 @@
+@model List<HotelManagement.Models.Room>
+@{
+    ViewData["Title"] = "Réserver une chambre";
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Client")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Client Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("BookRoom", "Client")" class="dashboard-nav-link active">Réserver une chambre</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MyReservations", "Client")" class="dashboard-nav-link">Mes réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ServicesSupplementaires", "Client")" class="dashboard-nav-link">Services supplémentaires</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("AideSupport", "Client")" class="dashboard-nav-link">Aide / Support</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("Facture", "Client")" class="dashboard-nav-link">Facture</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Client")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Client" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <div class="rooms-filter-container">
+                <label for="roomFilter" class="filter-label">Filter by Category:</label>
+                <select id="roomFilter" class="room-filter-select">
+                    <option value="all">All Categories</option>
+                    <option value="Premium">Premium</option>
+                    <option value="Comfort">Comfort</option>
+                    <option value="Luxurious Suite">Luxurious Suite</option>
+                    <option value="Deluxe">Deluxe</option>
+                    <option value="Standard">Standard</option>
+                    <option value="Luxury Suite">Luxury Suite</option>
+                </select>
+            </div>
+
+            <div class="rooms-cards-container" id="roomsContainer">
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var room in Model)
+                    {
+                        <div class="room-card" data-status="@room.Status" data-room-id="@room.RoomId" data-category="@room.Category">
+                            <img src="~/images/@room.Image" alt="@room.RoomName" class="room-image" onerror="this.src='~/images/room1.jpg';" />
+                            <div class="room-card-content">
+                                <h3 class="room-name">@room.RoomName</h3>
+                                <div class="room-info">
+                                    <p class="room-price">Price per Night: €@room.PricePerNight</p>
+                                    <p class="room-category">Category: @room.Category</p>
+                                    <p class="room-status @(room.Status == "available" ? "available-status" : "maintenance-status")">
+                                        @(room.Status == "available" ? "Available" : "Under Maintenance")
+                                    </p>
+                                </div>
+                                @if (room.Status == "available")
+                                {
+                                    <a href="@Url.Action("BookRoomDetail", "Client", new { roomId = room.RoomId, roomName = room.RoomName, price = room.PricePerNight, category = room.Category, image = room.Image })" class="room-book-button" style="text-decoration: none; display: block; text-align: center;">Book Now</a>
+                                }
+                                else
+                                {
+                                    <button class="room-book-button" disabled>Unavailable</button>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p style="color: white; text-align: center; grid-column: 1 / -1; padding: 2rem;">No rooms available at the moment.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const filterSelect = document.getElementById('roomFilter');
+            const roomsContainer = document.getElementById('roomsContainer');
+
+            // Filter change handler
+            filterSelect.addEventListener('change', function() {
+                const filterValue = filterSelect.value;
+                filterRooms(filterValue);
+            });
+
+            function filterRooms(category) {
+                const roomCards = roomsContainer.querySelectorAll('.room-card');
+                
+                roomCards.forEach(card => {
+                    if (category === 'all') {
+                        card.style.display = 'flex';
+                    } else {
+                        const cardCategory = card.getAttribute('data-category');
+                        if (cardCategory === category) {
+                            card.style.display = 'flex';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    }
+                });
+            }
+
+            // Initialize with "All Categories" selected
+            filterRooms('all');
+        });
+    </script>
+}

@@ -1,0 +1,89 @@
+@using HotelManagement.Models
+@{
+    ViewData["Title"] = "Book Service";
+    string serviceId = ViewBag.ServiceId;
+    string serviceName = ViewBag.ServiceName;
+    decimal price = ViewBag.Price;
+    var reservations = ViewBag.Reservations as List<Reservation> ?? new List<Reservation>();
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Client")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Client Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("BookRoom", "Client")" class="dashboard-nav-link">Réserver une chambre</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MyReservations", "Client")" class="dashboard-nav-link">Mes réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ServicesSupplementaires", "Client")" class="dashboard-nav-link">Services supplémentaires</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("AideSupport", "Client")" class="dashboard-nav-link">Aide / Support</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("Facture", "Client")" class="dashboard-nav-link">Facture</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Client")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Client" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <div class="book-service-container">
+                <h2 class="book-service-title">Book Service: @serviceName</h2>
+                <div class="service-summary-card">
+                    <h3>@serviceName</h3>
+                    <p class="service-price-display">Price: €@price.ToString("F2")</p>
+                </div>
+
+                @if (reservations.Count == 0)
+                {
+                    <div class="no-reservations-message">
+                        <p>You need to have an upcoming reservation to book a service.</p>
+                        <a href="@Url.Action("BookRoom", "Client")" class="booking-next-button" style="text-decoration: none; display: inline-block; margin-top: 1rem;">Book a Room</a>
+                    </div>
+                }
+                else
+                {
+                    <h3 class="select-reservation-title">Select a Reservation:</h3>
+                    <div class="reservations-list">
+                        @foreach (var reservation in reservations)
+                        {
+                            <form asp-action="BookService" asp-controller="Client" method="post" class="reservation-link-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="serviceId" value="@serviceId" />
+                                <input type="hidden" name="serviceName" value="@serviceName" />
+                                <input type="hidden" name="price" value="@price" />
+                                <input type="hidden" name="reservationReference" value="@reservation.BookingReference" />
+                                
+                                <div class="reservation-link-card">
+                                    <div class="reservation-link-info">
+                                        <h4>@reservation.RoomName</h4>
+                                        <p>@reservation.CheckInDate.ToString("dd MMM yyyy") - @reservation.CheckOutDate.ToString("dd MMM yyyy")</p>
+                                        <p class="reservation-reference">Reference: @reservation.BookingReference</p>
+                                    </div>
+                                    <button type="submit" class="reservation-link-button">Link Service</button>
+                                </div>
+                            </form>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "Booking Confirmed";
+    string bookingReference = ViewBag.BookingReference;
+    string roomName = ViewBag.RoomName;
+    string category = ViewBag.Category;
+    DateTime checkInDate = ViewBag.CheckInDate;
+    DateTime checkOutDate = ViewBag.CheckOutDate;
+    int nights = ViewBag.Nights;
+    decimal totalAmount = ViewBag.TotalAmount;
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Client")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Client Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("BookRoom", "Client")" class="dashboard-nav-link">Réserver une chambre</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MyReservations", "Client")" class="dashboard-nav-link">Mes réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ServicesSupplementaires", "Client")" class="dashboard-nav-link">Services supplémentaires</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("AideSupport", "Client")" class="dashboard-nav-link">Aide / Support</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("Facture", "Client")" class="dashboard-nav-link">Facture</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Client")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Client" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <div class="booking-success-container">
+                <div class="booking-success-icon">✓</div>
+                <h2 class="booking-success-title">Booking Confirmed!</h2>
+                <div class="booking-success-details">
+                    <p class="booking-success-reference">
+                        <strong>Booking Reference:</strong> <span class="reference-number">@bookingReference</span>
+                    </p>
+                    <div class="booking-success-info">
+                        <p><strong>Room:</strong> @roomName</p>
+                        <p><strong>Category:</strong> @category</p>
+                        <p><strong>Check-in:</strong> @checkInDate.ToString("dd MMM yyyy")</p>
+                        <p><strong>Check-out:</strong> @checkOutDate.ToString("dd MMM yyyy")</p>
+                        <p><strong>Nights:</strong> @nights</p>
+                        <p><strong>Total Amount:</strong> €@totalAmount.ToString("F2")</p>
+                    </div>
+                </div>
+                <div class="booking-success-actions">
+                    <a href="@Url.Action("Dashboard", "Client")" class="booking-success-button">Go to Dashboard</a>
+                    <a href="@Url.Action("BookRoom", "Client")" class="booking-success-button-secondary">Book Another Room</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

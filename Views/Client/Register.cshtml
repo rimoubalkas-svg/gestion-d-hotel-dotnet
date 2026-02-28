@@ -1,0 +1,48 @@
+@model HotelManagement.Models.ClientRegisterViewModel
+@{
+    ViewData["Title"] = "Client Registration";
+}
+
+<div class="client-login-container">
+    <div class="client-login-content">
+        <h2 class="client-login-title">Create your account to book rooms, view reservations, and enjoy our services.</h2>
+        
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success" style="background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <form asp-action="Register" asp-controller="Client" method="post" class="login-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger" style="color: red; margin-bottom: 15px;"></div>
+            
+            <div class="form-group">
+                <label asp-for="Username"></label>
+                <input asp-for="Username" class="form-input" />
+                <span asp-validation-for="Username" class="text-danger" style="color: red;"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" class="form-input" />
+                <span asp-validation-for="Email" class="text-danger" style="color: red;"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" class="form-input" />
+                <span asp-validation-for="Password" class="text-danger" style="color: red;"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ConfirmPassword"></label>
+                <input asp-for="ConfirmPassword" class="form-input" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger" style="color: red;"></span>
+            </div>
+            <button type="submit" class="login-button">Register</button>
+        </form>
+        <p class="no-account-text">
+            <a href="@Url.Action("Login", "Client")" class="account-link">Already have an account?</a>
+        </p>
+    </div>
+</div>
+
+

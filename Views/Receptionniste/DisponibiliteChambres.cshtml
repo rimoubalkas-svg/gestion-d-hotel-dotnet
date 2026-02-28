@@ -1,0 +1,262 @@
+@model List<HotelManagement.Models.Room>
+@{
+    ViewData["Title"] = "Disponibilité des chambres";
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Receptionniste")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Réceptionniste Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReservations", "Receptionniste")" class="dashboard-nav-link">Gestion des réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("DisponibiliteChambres", "Receptionniste")" class="dashboard-nav-link active">Disponibilité des chambres</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Receptionniste")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Receptionniste" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <h2 class="dashboard-welcome-text" style="margin-bottom: 2rem;">Disponibilité des chambres</h2>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success" style="background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-error" style="background-color: #f44336; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="rooms-admin-grid">
+                    @foreach (var room in Model)
+                    {
+                        <div class="room-admin-card">
+                            <img src="~/images/@room.Image" alt="@room.RoomName" class="room-admin-image" onerror="this.src='~/images/room1.jpg';" />
+                            <div class="room-admin-content">
+                                <h3 class="room-admin-name">@room.RoomName</h3>
+                                <div class="room-admin-info">
+                                    <p><strong>ID:</strong> @room.RoomId</p>
+                                    <p><strong>Catégorie:</strong> @room.Category</p>
+                                    <p><strong>Prix par nuit:</strong> €@room.PricePerNight</p>
+                                    <p><strong>Statut actuel:</strong> 
+                                        <span class="status-badge status-@room.Status">
+                                            @(room.Status == "available" ? "Disponible" : (room.Status == "occupied" ? "Occupée" : "En maintenance"))
+                                        </span>
+                                    </p>
+                                </div>
+                                <div class="room-status-actions">
+                                    <form asp-action="ChangerStatutChambre" asp-controller="Receptionniste" method="post" style="display: inline-block; margin: 0.25rem;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@room.Id" />
+                                        <input type="hidden" name="status" value="available" />
+                                        <button type="submit" class="status-button status-button-available" @(room.Status == "available" ? "disabled" : "")>
+                                            Disponible
+                                        </button>
+                                    </form>
+                                    <form asp-action="ChangerStatutChambre" asp-controller="Receptionniste" method="post" style="display: inline-block; margin: 0.25rem;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@room.Id" />
+                                        <input type="hidden" name="status" value="occupied" />
+                                        <button type="submit" class="status-button status-button-occupied" @(room.Status == "occupied" ? "disabled" : "")>
+                                            Occupée
+                                        </button>
+                                    </form>
+                                    <form asp-action="ChangerStatutChambre" asp-controller="Receptionniste" method="post" style="display: inline-block; margin: 0.25rem;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@room.Id" />
+                                        <input type="hidden" name="status" value="maintenance" />
+                                        <button type="submit" class="status-button status-button-maintenance" @(room.Status == "maintenance" ? "disabled" : "")>
+                                            En maintenance
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p style="color: white; text-align: center; margin-top: 2rem;">Aucune chambre trouvée.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .rooms-admin-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .room-admin-card {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .room-admin-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .room-admin-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.5);
+    }
+
+    .room-admin-content {
+        padding: 1.5rem;
+        color: white;
+    }
+
+    .room-admin-name {
+        font-size: 1.5rem;
+        color: #d4af37;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+
+    .room-admin-info {
+        margin-bottom: 1.5rem;
+    }
+
+    .room-admin-info p {
+        margin: 0.5rem 0;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .room-admin-info strong {
+        color: #d4af37;
+        margin-right: 0.5rem;
+    }
+
+    .status-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .status-available {
+        background: rgba(76, 175, 80, 0.3);
+        color: #4CAF50;
+        border: 1px solid rgba(76, 175, 80, 0.5);
+    }
+
+    .status-occupied {
+        background: rgba(244, 67, 54, 0.3);
+        color: #f44336;
+        border: 1px solid rgba(244, 67, 54, 0.5);
+    }
+
+    .status-maintenance {
+        background: rgba(255, 152, 0, 0.3);
+        color: #FF9800;
+        border: 1px solid rgba(255, 152, 0, 0.5);
+    }
+
+    .room-status-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .status-button {
+        padding: 0.6rem 1.2rem;
+        border-radius: 5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid;
+        font-size: 0.9rem;
+        flex: 1;
+        min-width: 120px;
+    }
+
+    .status-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .status-button-available {
+        background: rgba(76, 175, 80, 0.2);
+        color: #4CAF50;
+        border-color: rgba(76, 175, 80, 0.5);
+    }
+
+    .status-button-available:hover:not(:disabled) {
+        background: rgba(76, 175, 80, 0.4);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .status-button-occupied {
+        background: rgba(244, 67, 54, 0.2);
+        color: #f44336;
+        border-color: rgba(244, 67, 54, 0.5);
+    }
+
+    .status-button-occupied:hover:not(:disabled) {
+        background: rgba(244, 67, 54, 0.4);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .status-button-maintenance {
+        background: rgba(255, 152, 0, 0.2);
+        color: #FF9800;
+        border-color: rgba(255, 152, 0, 0.5);
+    }
+
+    .status-button-maintenance:hover:not(:disabled) {
+        background: rgba(255, 152, 0, 0.4);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    @@media (max-width: 768px) {
+        .rooms-admin-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .room-status-actions {
+            flex-direction: column;
+        }
+
+        .status-button {
+            width: 100%;
+        }
+    }
+</style>
+

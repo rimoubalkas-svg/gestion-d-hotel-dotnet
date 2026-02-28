@@ -1,0 +1,132 @@
+@{
+    ViewData["Title"] = "Aide / Support";
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Client")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Client Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("BookRoom", "Client")" class="dashboard-nav-link">Réserver une chambre</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MyReservations", "Client")" class="dashboard-nav-link">Mes réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ServicesSupplementaires", "Client")" class="dashboard-nav-link">Services supplémentaires</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("AideSupport", "Client")" class="dashboard-nav-link active">Aide / Support</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("Facture", "Client")" class="dashboard-nav-link">Facture</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Client")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Client" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <div class="support-container">
+                <h2 class="support-title">Need Help? We're Here for You</h2>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success" style="background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                        @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger" style="background-color: #f44336; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                        @TempData["ErrorMessage"]
+                    </div>
+                }
+
+                <form asp-action="AideSupport" asp-controller="Client" method="post" class="support-form">
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="support-options-section">
+                        <h3 class="support-section-title">Quick Request Options</h3>
+                        <div class="support-options">
+                            <label class="support-option-label">
+                                <input type="radio" name="requestType" value="predefined" class="support-radio" data-message="I need more towels" />
+                                <span class="support-option-text">I need more towels</span>
+                            </label>
+                            <label class="support-option-label">
+                                <input type="radio" name="requestType" value="predefined" class="support-radio" data-message="My TV isn't working" />
+                                <span class="support-option-text">My TV isn't working</span>
+                            </label>
+                            <label class="support-option-label">
+                                <input type="radio" name="requestType" value="predefined" class="support-radio" data-message="What are the breakfast hours?" />
+                                <span class="support-option-text">What are the breakfast hours?</span>
+                            </label>
+                            <label class="support-option-label">
+                                <input type="radio" name="requestType" value="predefined" class="support-radio" data-message="How do I connect to Wi-Fi?" />
+                                <span class="support-option-text">How do I connect to Wi-Fi?</span>
+                            </label>
+                            <label class="support-option-label">
+                                <input type="radio" name="requestType" value="custom" class="support-radio" id="customOption" />
+                                <span class="support-option-text">Write my own message</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="predefinedMessage" name="predefinedMessage" />
+
+                    <div id="customMessageContainer" class="support-message-container" style="display: none;">
+                        <div class="form-group">
+                            <label for="customMessage" class="booking-label">Your Message:</label>
+                            <textarea id="customMessage" name="customMessage" class="booking-textarea" rows="6" placeholder="Please describe your request or issue..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="support-buttons">
+                        <button type="submit" class="booking-submit-button">Submit Request</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const radioButtons = document.querySelectorAll('.support-radio');
+            const customContainer = document.getElementById('customMessageContainer');
+            const predefinedInput = document.getElementById('predefinedMessage');
+            const customTextarea = document.getElementById('customMessage');
+
+            radioButtons.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    if (this.value === 'predefined') {
+                        customContainer.style.display = 'none';
+                        customTextarea.value = '';
+                        
+                        // Get the message from data attribute
+                        const message = this.getAttribute('data-message');
+                        predefinedInput.value = message || '';
+                    } else if (this.value === 'custom') {
+                        customContainer.style.display = 'block';
+                        predefinedInput.value = '';
+                        customTextarea.focus();
+                    }
+                });
+            });
+        });
+    </script>
+}
+

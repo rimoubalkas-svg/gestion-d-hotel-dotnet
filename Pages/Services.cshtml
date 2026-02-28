@@ -1,0 +1,38 @@
+@page
+@model HotelManagement.Pages.ServicesModel
+@{
+    ViewData["Title"] = "Our Services";
+}
+
+<div class="services-page">
+    <div class="services-intro">
+        <p class="services-intro-text">Experience the comfort and luxury we provide to make your stay unforgettable.</p>
+    </div>
+    <div class="services-cards-container">
+        <div class="service-card">
+            <img src="@Url.Content("~/images/luxuryroom1.avif")" alt="Luxury Rooms" class="service-image" />
+            <div class="service-card-content">
+                <h3 class="service-name">Luxury Rooms</h3>
+                <p class="service-description">Experience comfort and elegance with our fully equipped rooms and suites, designed to make your stay unforgettable.</p>
+                <a href="#" class="service-learn-more">Learn More</a>
+            </div>
+        </div>
+        <div class="service-card">
+            <img src="@Url.Content("~/images/swimmingpool.avif")" alt="Indoor & Outdoor Pools" class="service-image" />
+            <div class="service-card-content">
+                <h3 class="service-name">Indoor & Outdoor Pools</h3>
+                <p class="service-description">Relax and unwind in our sparkling indoor and outdoor pools, perfect for leisure and family fun.</p>
+                <a href="#" class="service-learn-more">Learn More</a>
+            </div>
+        </div>
+        <div class="service-card">
+            <img src="@Url.Content("~/images/Spa.avif")" alt="Spa & Wellness Center" class="service-image" />
+            <div class="service-card-content">
+                <h3 class="service-name">Spa & Wellness Center</h3>
+                <p class="service-description">Rejuvenate your body and mind with massages, facials, and holistic wellness treatments.</p>
+                <a href="#" class="service-learn-more">Learn More</a>
+            </div>
+        </div>
+    </div>
+</div>
+

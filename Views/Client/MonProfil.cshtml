@@ -1,0 +1,121 @@
+@using HotelManagement.Models
+@{
+    ViewData["Title"] = "Mon profil";
+    var user = ViewBag.User as ApplicationUser;
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Client")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Client Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("BookRoom", "Client")" class="dashboard-nav-link">Réserver une chambre</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MyReservations", "Client")" class="dashboard-nav-link">Mes réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ServicesSupplementaires", "Client")" class="dashboard-nav-link">Services supplémentaires</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("AideSupport", "Client")" class="dashboard-nav-link">Aide / Support</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("Facture", "Client")" class="dashboard-nav-link">Facture</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Client")" class="dashboard-nav-link active">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Client" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <div class="profile-container">
+                <h2 class="profile-title">My Profile</h2>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success" style="background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                        @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger" style="background-color: #f44336; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                        @TempData["ErrorMessage"]
+                    </div>
+                }
+
+                <div class="profile-details" id="profileView">
+                    <div class="profile-detail-item">
+                        <strong>Username:</strong>
+                        <span>@user.UserName</span>
+                    </div>
+                    <div class="profile-detail-item">
+                        <strong>Email:</strong>
+                        <span>@user.Email</span>
+                    </div>
+                    <div class="profile-detail-item">
+                        <strong>Password:</strong>
+                        <span>••••••••</span>
+                    </div>
+                    <div class="profile-actions">
+                        <button onclick="showEditForm()" class="profile-edit-button">Modify</button>
+                    </div>
+                </div>
+
+                <div class="profile-edit-form" id="profileEdit" style="display: none;">
+                    <form asp-action="MonProfil" asp-controller="Client" method="post" class="profile-form">
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="form-group">
+                            <label for="username" class="booking-label">Username:</label>
+                            <input type="text" id="username" name="username" class="booking-input" value="@user.UserName" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email" class="booking-label">Email:</label>
+                            <input type="email" id="email" name="email" class="booking-input" value="@user.Email" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password" class="booking-label">New Password (leave empty to keep current):</label>
+                            <input type="password" id="password" name="password" class="booking-input" placeholder="Enter new password" />
+                        </div>
+
+                        <div class="profile-form-buttons">
+                            <button type="button" onclick="hideEditForm()" class="booking-back-button" style="text-decoration: none; display: inline-block;">Cancel</button>
+                            <button type="submit" class="booking-submit-button">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showEditForm() {
+            document.getElementById('profileView').style.display = 'none';
+            document.getElementById('profileEdit').style.display = 'block';
+        }
+
+        function hideEditForm() {
+            document.getElementById('profileEdit').style.display = 'none';
+            document.getElementById('profileView').style.display = 'block';
+        }
+    </script>
+}
+

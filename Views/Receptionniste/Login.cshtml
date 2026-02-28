@@ -1,0 +1,42 @@
+@model HotelManagement.Models.ReceptionnisteLoginViewModel
+@{
+    ViewData["Title"] = "Connexion Réceptionniste";
+}
+
+<div class="client-login-container">
+    <div class="client-login-content">
+        <div class="login-header">
+            <h2>Connexion Réceptionniste</h2>
+            <p>Connectez-vous à votre espace réceptionniste</p>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success" style="background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <form asp-action="Login" asp-controller="Receptionniste" method="post" class="login-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger" style="color: red; margin-bottom: 15px;"></div>
+
+            <div class="form-group">
+                <label asp-for="UsernameOrEmail">Email ou ID Réceptionniste</label>
+                <input asp-for="UsernameOrEmail" class="form-input" placeholder="Entrez votre email ou ID" />
+                <span asp-validation-for="UsernameOrEmail" class="text-danger" style="color: red;"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password">Mot de passe</label>
+                <input asp-for="Password" type="password" class="form-input" placeholder="Entrez votre mot de passe" />
+                <span asp-validation-for="Password" class="text-danger" style="color: red;"></span>
+            </div>
+
+            <button type="submit" class="login-button">Se connecter</button>
+        </form>
+
+        <div class="login-footer">
+            <p><a href="@Url.Action("Index", "Home")" style="color: rgba(255, 255, 255, 0.8);">Retour à l'accueil</a></p>
+        </div>
+    </div>
+</div>

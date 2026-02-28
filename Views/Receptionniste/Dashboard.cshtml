@@ -1,0 +1,67 @@
+@{
+    ViewData["Title"] = "Dashboard Réceptionniste";
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Receptionniste")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Réceptionniste Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReservations", "Receptionniste")" class="dashboard-nav-link">Gestion des réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("DisponibiliteChambres", "Receptionniste")" class="dashboard-nav-link">Disponibilité des chambres</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Receptionniste")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Receptionniste" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <div style="position: relative; width: 100%;">
+                <div style="position: absolute; top: 0; right: 0;">
+                    <a href="@Url.Action("SupportRequests", "Receptionniste")" style="text-decoration: none; position: relative; display: inline-block;">
+                        <button id="messageIconButton" style="background: rgba(212, 175, 55, 0.3); border: 2px solid #d4af37; border-radius: 50%; width: 50px; height: 50px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="stroke: #d4af37;">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <polyline points="22,6 12,13 2,6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            @if (ViewBag.UnconfirmedSupportRequestsCount != null && (int)ViewBag.UnconfirmedSupportRequestsCount > 0)
+                            {
+                                <span style="position: absolute; top: -5px; right: -5px; background: #f44336; color: white; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; border: 2px solid rgba(255, 255, 255, 0.9);">
+                                    @ViewBag.UnconfirmedSupportRequestsCount
+                                </span>
+                            }
+                        </button>
+                    </a>
+                </div>
+            </div>
+            <h1 class="dashboard-welcome-text" style="font-size: 3rem; text-align: center; margin-bottom: 1.5rem; font-weight: 700;">
+                Bienvenue dans votre tableau de bord
+            </h1>
+            <p style="text-align: center; color: rgba(255, 255, 255, 0.9); font-size: 1.3rem; line-height: 1.8; max-width: 800px; margin: 0 auto;">
+                Gérez efficacement les réservations et la disponibilité des chambres. Accédez rapidement à toutes les fonctionnalités nécessaires pour offrir un excellent service à nos clients.
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    #messageIconButton:hover {
+        background: rgba(212, 175, 55, 0.5);
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+    }
+</style>
+

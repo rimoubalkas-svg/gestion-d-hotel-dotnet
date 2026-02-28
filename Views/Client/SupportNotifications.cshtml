@@ -1,0 +1,94 @@
+@{
+    ViewData["Title"] = "Notifications de support";
+    var requests = ViewBag.ConfirmedRequests as List<HotelManagement.Models.SupportRequestEntity> ?? new List<HotelManagement.Models.SupportRequestEntity>();
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Client")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Client Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("BookRoom", "Client")" class="dashboard-nav-link">Réserver une chambre</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MyReservations", "Client")" class="dashboard-nav-link">Mes réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ServicesSupplementaires", "Client")" class="dashboard-nav-link">Services supplémentaires</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("AideSupport", "Client")" class="dashboard-nav-link">Aide / Support</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("Facture", "Client")" class="dashboard-nav-link">Facture</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Client")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Client" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <h2 class="dashboard-welcome-text" style="margin-bottom: 2rem;">Notifications de support</h2>
+
+            @if (requests.Any())
+            {
+                <div class="support-notifications-container" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    @foreach (var request in requests)
+                    {
+                        <div class="support-notification-card" style="background: rgba(255, 255, 255, 0.1); padding: 1.5rem; border-radius: 10px; backdrop-filter: blur(10px); border-left: 4px solid #4CAF50;">
+                            <div style="display: flex; align-items: start; gap: 1rem;">
+                                <div style="flex: 1;">
+                                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
+                                        <span style="background: rgba(76, 175, 80, 0.3); color: #4CAF50; padding: 0.25rem 0.75rem; border-radius: 15px; font-size: 0.85rem; font-weight: 600; border: 1px solid rgba(76, 175, 80, 0.5);">
+                                            ✓ Confirmée
+                                        </span>
+                                        @if (request.ConfirmedAt.HasValue)
+                                        {
+                                            <span style="color: rgba(255, 255, 255, 0.6); font-size: 0.9rem;">
+                                                Confirmée le @request.ConfirmedAt.Value.ToString("dd/MM/yyyy à HH:mm")
+                                            </span>
+                                        }
+                                    </div>
+                                    <div style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: 5px; margin-bottom: 0.75rem;">
+                                        <p style="color: rgba(255, 255, 255, 0.8); margin: 0 0 0.5rem 0; font-size: 0.9rem; font-weight: 600;">Votre demande :</p>
+                                        <p style="color: white; margin: 0; line-height: 1.6;">@request.Message</p>
+                                    </div>
+                                    <p style="color: rgba(76, 175, 80, 0.9); margin: 0; font-size: 0.9rem;">
+                                        Votre demande a été confirmée et sera traitée par notre équipe.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p style="color: white; text-align: center; margin-top: 2rem;">Aucune notification de confirmation trouvée.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .support-notification-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .support-notification-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+</style>
+

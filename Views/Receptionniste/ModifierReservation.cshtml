@@ -1,0 +1,156 @@
+@{
+    ViewData["Title"] = "Modifier une réservation";
+    var reservation = ViewBag.Reservation as HotelManagement.Models.ReservationEntity;
+}
+
+@if (reservation != null)
+{
+    <div class="client-dashboard-container">
+        <div class="dashboard-sidebar">
+            <a href="@Url.Action("Dashboard", "Receptionniste")" style="text-decoration: none; color: inherit;">
+                <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Réceptionniste Dashboard</h2>
+            </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReservations", "Receptionniste")" class="dashboard-nav-link">Gestion des réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("DisponibiliteChambres", "Receptionniste")" class="dashboard-nav-link">Disponibilité des chambres</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Receptionniste")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Receptionniste" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+        </div>
+        <div class="dashboard-main-content">
+            <div class="dashboard-content-wrapper">
+                <h2 class="dashboard-welcome-text" style="margin-bottom: 2rem;">Modifier la réservation @reservation.BookingReference</h2>
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-error" style="background-color: #f44336; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                        @TempData["ErrorMessage"]
+                    </div>
+                }
+
+                <div class="admin-form" style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 10px; backdrop-filter: blur(10px);">
+                    <div style="margin-bottom: 2rem; color: white;">
+                        <h3 style="color: #d4af37; margin-bottom: 1rem;">Informations de la réservation</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                            <div>
+                                <strong>Référence:</strong> @reservation.BookingReference
+                            </div>
+                            <div>
+                                <strong>Client:</strong> @(reservation.UserName ?? "N/A")
+                            </div>
+                            <div>
+                                <strong>Email:</strong> @(reservation.UserEmail ?? "N/A")
+                            </div>
+                            <div>
+                                <strong>Chambre:</strong> @reservation.RoomName (@reservation.RoomId)
+                            </div>
+                            <div>
+                                <strong>Catégorie:</strong> @reservation.Category
+                            </div>
+                            <div>
+                                <strong>Prix par nuit:</strong> €@reservation.PricePerNight
+                            </div>
+                        </div>
+                    </div>
+
+                    <form asp-action="ModifierReservation" asp-controller="Receptionniste" method="post" class="admin-form">
+                        <input type="hidden" name="id" value="@reservation.Id" />
+                        <div asp-validation-summary="ModelOnly" class="text-danger" style="color: red; margin-bottom: 15px;"></div>
+
+                        <div class="form-group">
+                            <label for="checkInDate">Date de check-in</label>
+                            <input type="date" id="checkInDate" name="checkInDate" value="@reservation.CheckInDate.ToString("yyyy-MM-dd")" class="form-input" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="checkOutDate">Date de check-out</label>
+                            <input type="date" id="checkOutDate" name="checkOutDate" value="@reservation.CheckOutDate.ToString("yyyy-MM-dd")" class="form-input" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="duringStayNotes">Notes pendant le séjour</label>
+                            <textarea id="duringStayNotes" name="duringStayNotes" class="form-input" rows="4" placeholder="Ajoutez des notes concernant le séjour...">@(reservation.DuringStayNotes ?? "")</textarea>
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                            <button type="submit" class="login-button">Enregistrer les modifications</button>
+                            <a href="@Url.Action("GestionReservations", "Receptionniste")" class="cancel-button">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="client-dashboard-container">
+        <div class="dashboard-main-content">
+            <div class="dashboard-content-wrapper">
+                <p style="color: white; text-align: center;">Réservation non trouvée.</p>
+                <a href="@Url.Action("GestionReservations", "Receptionniste")" class="cancel-button" style="display: inline-block; margin-top: 1rem;">Retour à la liste</a>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .cancel-button {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 0.75rem 1.5rem;
+        border-radius: 5px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .cancel-button:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    textarea.form-input {
+        resize: vertical;
+        min-height: 100px;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkInDate = document.getElementById('checkInDate');
+        const checkOutDate = document.getElementById('checkOutDate');
+
+        if (checkInDate && checkOutDate) {
+            checkInDate.addEventListener('change', function() {
+                const minDate = new Date(checkInDate.value);
+                minDate.setDate(minDate.getDate() + 1);
+                checkOutDate.min = minDate.toISOString().split('T')[0];
+            });
+
+            checkOutDate.addEventListener('change', function() {
+                if (checkOutDate.value <= checkInDate.value) {
+                    alert('La date de check-out doit être après la date de check-in.');
+                    checkOutDate.value = '';
+                }
+            });
+        }
+    });
+</script>
+

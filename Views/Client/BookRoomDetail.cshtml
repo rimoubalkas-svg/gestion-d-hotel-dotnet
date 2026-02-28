@@ -1,0 +1,289 @@
+@{
+    ViewData["Title"] = "Book Room";
+    string roomId = ViewBag.RoomId;
+    string roomName = ViewBag.RoomName;
+    int price = ViewBag.Price;
+    string category = ViewBag.Category;
+    string image = ViewBag.Image;
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Client")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Client Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("BookRoom", "Client")" class="dashboard-nav-link">Réserver une chambre</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MyReservations", "Client")" class="dashboard-nav-link">Mes réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ServicesSupplementaires", "Client")" class="dashboard-nav-link">Services supplémentaires</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("AideSupport", "Client")" class="dashboard-nav-link">Aide / Support</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("Facture", "Client")" class="dashboard-nav-link">Facture</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Client")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Client" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <div class="booking-container">
+                <!-- Room Details Section -->
+                <div class="booking-room-details">
+                    <img src="~/images/@image" alt="@roomName" class="booking-room-image" />
+                    <div class="booking-room-info">
+                        <h2 class="booking-room-name">@roomName</h2>
+                        <p class="booking-room-category">Category: @category</p>
+                        <p class="booking-room-price">Price per Night: €@price</p>
+                    </div>
+                </div>
+
+                <!-- Booking Form -->
+                <form asp-action="BookRoomDetail" asp-controller="Client" method="post" id="bookingForm" class="booking-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="roomId" value="@roomId" />
+                    <input type="hidden" name="roomName" value="@roomName" />
+                    <input type="hidden" name="price" value="@price" />
+                    <input type="hidden" name="category" value="@category" />
+                    <input type="hidden" name="image" value="@image" />
+
+                    <!-- Date Selection Step -->
+                    <div class="booking-step" id="dateStep">
+                        <h3 class="booking-step-title">Select Your Stay Dates</h3>
+                        <div class="booking-date-inputs">
+                            <div class="date-input-group">
+                                <label for="checkInDate" class="booking-label">Check-in Date:</label>
+                                <input type="date" id="checkInDate" name="checkInDate" class="booking-date-input" required />
+                            </div>
+                            <div class="date-input-group">
+                                <label for="checkOutDate" class="booking-label">Check-out Date:</label>
+                                <input type="date" id="checkOutDate" name="checkOutDate" class="booking-date-input" required />
+                            </div>
+                        </div>
+                        <div class="booking-summary">
+                            <p class="booking-nights">Nights: <span id="nightsCount">0</span></p>
+                            <p class="booking-total">Total for Stay: €<span id="totalAmount">0</span></p>
+                        </div>
+                        <button type="button" class="booking-next-button" onclick="nextStep('specialRequestsStep')">Continue</button>
+                    </div>
+
+                    <!-- Special Requests Step -->
+                    <div class="booking-step" id="specialRequestsStep" style="display: none;">
+                        <h3 class="booking-step-title">Special Requests (Optional)</h3>
+                        <p class="booking-label">Select additional services for your stay:</p>
+                        <div class="services-selection-container">
+                            @{
+                                var services = ViewBag.Services as List<HotelManagement.Models.Service> ?? new List<HotelManagement.Models.Service>();
+                            }
+                            @foreach (var service in services)
+                            {
+                                <div class="service-selection-card">
+                                    <input type="checkbox" 
+                                           id="service-@service.Id" 
+                                           name="selectedServices" 
+                                           value="@service.Id" 
+                                           class="service-checkbox"
+                                           data-service-id="@service.Id"
+                                           data-service-price="@service.Price"
+                                           data-service-name="@service.Name" />
+                                    <label for="service-@service.Id" class="service-selection-label">
+                                        <div class="service-selection-content">
+                                            <img src="~/images/@service.Image" alt="@service.Name" class="service-selection-image" />
+                                            <div class="service-selection-info">
+                                                <h4 class="service-selection-name">@service.Name</h4>
+                                                <p class="service-selection-description">@service.Description</p>
+                                                <p class="service-selection-price">@service.PriceDescription</p>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                        <div class="booking-summary">
+                            <p class="booking-nights">Nights: <span id="nightsCount2">0</span></p>
+                            <p class="booking-total">Room Total: €<span id="totalAmount2">0</span></p>
+                            <p class="booking-services-total">Services Total: €<span id="servicesTotalAmount">0.00</span></p>
+                            <p class="booking-new-total">Grand Total: €<span id="newTotalAmount">0</span></p>
+                        </div>
+                        <div class="booking-buttons">
+                            <button type="button" class="booking-back-button" onclick="previousStep('dateStep')">Back</button>
+                            <button type="button" class="booking-next-button" onclick="nextStep('paymentStep')">Continue to Payment</button>
+                        </div>
+                    </div>
+
+                    <!-- Payment Step -->
+                    <div class="booking-step" id="paymentStep" style="display: none;">
+                        <h3 class="booking-step-title">Payment Details</h3>
+                        <div class="form-group">
+                            <label for="cardNumber" class="booking-label">Card Number:</label>
+                            <input type="text" id="cardNumber" name="cardNumber" class="booking-input" placeholder="Enter card number" required maxlength="19" />
+                        </div>
+                        <div class="form-group">
+                            <label for="cardName" class="booking-label">Cardholder Name:</label>
+                            <input type="text" id="cardName" name="cardName" class="booking-input" placeholder="Name on card" required />
+                        </div>
+                        <div class="booking-summary">
+                            <p class="booking-total">Total: €<span id="finalTotalAmount">0</span></p>
+                        </div>
+                        <div class="booking-buttons">
+                            <button type="button" class="booking-back-button" onclick="previousStep('specialRequestsStep')">Back</button>
+                            <button type="submit" class="booking-submit-button">Complete Booking</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const pricePerNight = @price;
+        let currentStep = 'dateStep';
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            const checkInInput = document.getElementById('checkInDate');
+            const checkOutInput = document.getElementById('checkOutDate');
+            
+            if (checkInInput) {
+                checkInInput.min = today;
+                checkInInput.addEventListener('change', function() {
+                    const checkIn = checkInInput.value;
+                    if (checkIn && checkOutInput) {
+                        checkOutInput.min = checkIn;
+                        const checkOut = checkOutInput.value;
+                        if (checkOut && checkOut <= checkIn) {
+                            checkOutInput.value = '';
+                        }
+                    }
+                    updateTotals();
+                });
+            }
+
+            if (checkOutInput) {
+                checkOutInput.min = today;
+                checkOutInput.addEventListener('change', function() {
+                    updateTotals();
+                });
+            }
+
+            // Add event listeners for service checkboxes
+            const serviceCheckboxes = document.querySelectorAll('.service-checkbox');
+            serviceCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    updateTotals();
+                });
+            });
+
+            // Initialize totals on page load
+            updateTotals();
+        });
+
+        function calculateServicesTotal() {
+            const checkboxes = document.querySelectorAll('.service-checkbox:checked');
+            let servicesTotal = 0;
+            checkboxes.forEach(checkbox => {
+                const price = parseFloat(checkbox.getAttribute('data-service-price'));
+                servicesTotal += price;
+            });
+            return servicesTotal;
+        }
+
+        function updateTotals() {
+            const checkIn = document.getElementById('checkInDate').value;
+            const checkOut = document.getElementById('checkOutDate').value;
+            const servicesTotal = calculateServicesTotal();
+            let roomTotal = 0;
+            let nights = 0;
+
+            if (checkIn && checkOut) {
+                const checkInDate = new Date(checkIn);
+                const checkOutDate = new Date(checkOut);
+                nights = Math.ceil((checkOutDate - checkInDate) / (1000 * 60 * 60 * 24));
+                roomTotal = nights * pricePerNight;
+            }
+
+            const grandTotal = roomTotal + servicesTotal;
+
+            // Update all displays
+            if (document.getElementById('nightsCount')) {
+                document.getElementById('nightsCount').textContent = nights;
+            }
+            if (document.getElementById('nightsCount2')) {
+                document.getElementById('nightsCount2').textContent = nights;
+            }
+            if (document.getElementById('totalAmount')) {
+                document.getElementById('totalAmount').textContent = roomTotal.toFixed(2);
+            }
+            if (document.getElementById('totalAmount2')) {
+                document.getElementById('totalAmount2').textContent = roomTotal.toFixed(2);
+            }
+            if (document.getElementById('servicesTotalAmount')) {
+                document.getElementById('servicesTotalAmount').textContent = servicesTotal.toFixed(2);
+            }
+            if (document.getElementById('newTotalAmount')) {
+                document.getElementById('newTotalAmount').textContent = grandTotal.toFixed(2);
+            }
+            if (document.getElementById('finalTotalAmount')) {
+                document.getElementById('finalTotalAmount').textContent = grandTotal.toFixed(2);
+            }
+        }
+
+        function calculateTotal() {
+            updateTotals();
+        }
+
+        function nextStep(stepId) {
+            // Validate current step
+            if (currentStep === 'dateStep') {
+                const checkIn = document.getElementById('checkInDate').value;
+                const checkOut = document.getElementById('checkOutDate').value;
+                if (!checkIn || !checkOut) {
+                    alert('Please select both check-in and check-out dates.');
+                    return;
+                }
+                if (checkOut <= checkIn) {
+                    alert('Check-out date must be after check-in date.');
+                    return;
+                }
+            }
+
+            document.getElementById(currentStep).style.display = 'none';
+            document.getElementById(stepId).style.display = 'block';
+            currentStep = stepId;
+        }
+
+        function previousStep(stepId) {
+            document.getElementById(currentStep).style.display = 'none';
+            document.getElementById(stepId).style.display = 'block';
+            currentStep = stepId;
+        }
+
+        // Format card number input
+        document.getElementById('cardNumber').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            e.target.value = formattedValue;
+        });
+    </script>
+}
+

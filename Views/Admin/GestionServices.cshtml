@@ -1,0 +1,213 @@
+@model List<HotelManagement.Models.ServiceEntity>
+@{
+    ViewData["Title"] = "Gestion des services";
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <h2 class="dashboard-sidebar-title">Admin Dashboard</h2>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionChambres", "Admin")" class="dashboard-nav-link">Gestion des chambres</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionServices", "Admin")" class="dashboard-nav-link active">Gestion des services</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReservations", "Admin")" class="dashboard-nav-link">Gestion des réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReceptionnistes", "Admin")" class="dashboard-nav-link">Gestion des réceptionnistes</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ListeUtilisateurs", "Admin")" class="dashboard-nav-link">Liste des utilisateurs</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Admin" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2 class="dashboard-welcome-text" style="margin: 0;">Gestion des services</h2>
+                <a href="@Url.Action("AjouterService", "Admin")" class="add-room-button">+ Ajouter un service</a>
+            </div>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success" style="background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-error" style="background-color: #f44336; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="rooms-admin-grid">
+                    @foreach (var service in Model)
+                    {
+                        <div class="room-admin-card">
+                            <img src="~/images/@service.Image" alt="@service.Name" class="room-admin-image" onerror="this.src='~/images/chef.jpeg';" />
+                            <div class="room-admin-content">
+                                <h3 class="room-admin-name">@service.Name</h3>
+                                <div class="room-admin-info">
+                                    <p><strong>ID:</strong> @service.ServiceId</p>
+                                    <p><strong>Prix:</strong> €@service.Price</p>
+                                    <p><strong>Description:</strong> @(service.Description != null && service.Description.Length > 60 ? service.Description.Substring(0, 60) + "..." : service.Description)</p>
+                                </div>
+                                <div class="room-admin-actions">
+                                    <a href="@Url.Action("ModifierService", "Admin", new { id = service.Id })" class="action-button edit-button">Modifier</a>
+                                    <form asp-action="SupprimerService" asp-controller="Admin" method="post" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce service?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@service.Id" />
+                                        <button type="submit" class="action-button delete-button">Supprimer</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p style="color: white; text-align: center; margin-top: 2rem;">Aucun service trouvé. <a href="@Url.Action("AjouterService", "Admin")" style="color: #d4af37;">Ajoutez-en un maintenant.</a></p>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .add-room-button {
+        background: rgba(212, 175, 55, 0.3);
+        color: #d4af37;
+        border: 2px solid #d4af37;
+        padding: 0.75rem 1.5rem;
+        border-radius: 5px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+
+    .add-room-button:hover {
+        background: rgba(212, 175, 55, 0.5);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .rooms-admin-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .room-admin-card {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .room-admin-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .room-admin-image {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+    }
+
+    .room-admin-content {
+        padding: 1.2rem;
+    }
+
+    .room-admin-name {
+        color: white;
+        font-size: 1.3rem;
+        margin-bottom: 0.8rem;
+        font-weight: 600;
+    }
+
+    .room-admin-info {
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 1.2rem;
+        font-size: 0.9rem;
+    }
+
+    .room-admin-info p {
+        margin: 0.4rem 0;
+    }
+
+    .room-admin-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .action-button {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .edit-button {
+        background: rgba(255, 193, 7, 0.3);
+        color: #FFD54F;
+        border: 1px solid rgba(255, 193, 7, 0.5);
+    }
+
+    .edit-button:hover {
+        background: rgba(255, 193, 7, 0.5);
+        color: white;
+    }
+
+    .delete-button {
+        background: rgba(244, 67, 54, 0.3);
+        color: #ff6b6b;
+        border: 1px solid rgba(244, 67, 54, 0.5);
+    }
+
+    .delete-button:hover {
+        background: rgba(244, 67, 54, 0.5);
+        color: white;
+    }
+
+    @@media (max-width: 768px) {
+        .rooms-admin-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .room-admin-actions {
+            flex-direction: column;
+        }
+
+        .action-button {
+            width: 100%;
+        }
+    }
+</style>
+

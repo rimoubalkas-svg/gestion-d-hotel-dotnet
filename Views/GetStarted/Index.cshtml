@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Get Started";
+}
+
+<div class="get-started-container">
+    <div class="get-started-content">
+        <h1 class="page-title">Choose how you want to continue</h1>
+        <div class="cards-container">
+            <div class="role-card">
+                <h2 class="card-title">Client</h2>
+                <p class="card-description">Book your stay & manage reservations</p>
+                <a href="@Url.Action("Login", "Client")" class="card-button">Continue as Client</a>
+            </div>
+            <div class="role-card">
+                <h2 class="card-title">Réceptionniste</h2>
+                <p class="card-description">Manage check-ins, check-outs & guests</p>
+                <a href="@Url.Action("Login", "Receptionniste")" class="card-button">Continue as Réceptionniste</a>
+            </div>
+            <div class="role-card">
+                <h2 class="card-title">Admin</h2>
+                <p class="card-description">Full system access & management</p>
+                <a href="@Url.Action("Login", "Admin")" class="card-button">Continue as Admin</a>
+            </div>
+        </div>
+    </div>
+</div>
+

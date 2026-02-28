@@ -1,0 +1,197 @@
+@using HotelManagement.Models
+@{
+    ViewData["Title"] = "Facture";
+    var reservations = ViewBag.Reservations as List<Reservation> ?? new List<Reservation>();
+    var serviceBookings = ViewBag.ServiceBookings as List<ServiceBooking> ?? new List<ServiceBooking>();
+    var user = ViewBag.User as ApplicationUser;
+    string userName = user?.UserName ?? user?.Email ?? "Guest";
+    string userEmail = user?.Email ?? "";
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <a href="@Url.Action("Dashboard", "Client")" style="text-decoration: none; color: inherit;">
+            <h2 class="dashboard-sidebar-title" style="cursor: pointer;">Client Dashboard</h2>
+        </a>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("BookRoom", "Client")" class="dashboard-nav-link">Réserver une chambre</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MyReservations", "Client")" class="dashboard-nav-link">Mes réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ServicesSupplementaires", "Client")" class="dashboard-nav-link">Services supplémentaires</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("AideSupport", "Client")" class="dashboard-nav-link">Aide / Support</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("Facture", "Client")" class="dashboard-nav-link active">Facture</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("MonProfil", "Client")" class="dashboard-nav-link">Mon profil</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Client" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <div class="invoice-container" id="invoiceContent">
+                <div class="invoice-header">
+                    <h1 class="invoice-title">Hotel Invoice</h1>
+                    <div class="invoice-info">
+                        <p><strong>Guest Name:</strong> @userName</p>
+                        <p><strong>Email:</strong> @userEmail</p>
+                        <p><strong>Date:</strong> @DateTime.Now.ToString("dd MMM yyyy HH:mm")</p>
+                    </div>
+                </div>
+
+                <div class="invoice-body">
+                    <h2 class="invoice-section-title">Reservations</h2>
+                    @if (reservations.Count == 0)
+                    {
+                        <p class="no-items">No reservations found.</p>
+                    }
+                    else
+                    {
+                        <table class="invoice-table">
+                            <thead>
+                                <tr>
+                                    <th>Room Name</th>
+                                    <th>Booking Code</th>
+                                    <th>Check-in Date</th>
+                                    <th>Check-out Date</th>
+                                    <th>Nights</th>
+                                    <th>Price per Night</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var reservation in reservations)
+                                {
+                                    <tr>
+                                        <td>@reservation.RoomName</td>
+                                        <td>@reservation.BookingReference</td>
+                                        <td>@reservation.CheckInDate.ToString("dd MMM yyyy")</td>
+                                        <td>@reservation.CheckOutDate.ToString("dd MMM yyyy")</td>
+                                        <td>@reservation.Nights</td>
+                                        <td>€@reservation.PricePerNight.ToString("F2")</td>
+                                        <td>€@reservation.TotalAmount.ToString("F2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+
+                    <h2 class="invoice-section-title">Additional Services</h2>
+                    @if (serviceBookings.Count == 0)
+                    {
+                        <p class="no-items">No additional services.</p>
+                    }
+                    else
+                    {
+                        <table class="invoice-table">
+                            <thead>
+                                <tr>
+                                    <th>Service Name</th>
+                                    <th>Booking Code</th>
+                                    <th>Linked Reservation</th>
+                                    <th>Date</th>
+                                    <th>Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var service in serviceBookings)
+                                {
+                                    <tr>
+                                        <td>@service.ServiceName</td>
+                                        <td>@service.BookingReference</td>
+                                        <td>@service.ReservationReference</td>
+                                        <td>@service.BookingDate.ToString("dd MMM yyyy")</td>
+                                        <td>€@service.Price.ToString("F2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+
+                <div class="invoice-footer">
+                    <div class="invoice-totals">
+                        @{
+                            decimal totalReservations = reservations.Sum(r => r.TotalAmount);
+                            decimal totalServices = serviceBookings.Sum(s => s.Price);
+                            decimal grandTotal = totalReservations + totalServices;
+                        }
+                        <div class="total-row">
+                            <span class="total-label">Subtotal (Reservations):</span>
+                            <span class="total-value">€@totalReservations.ToString("F2")</span>
+                        </div>
+                        <div class="total-row">
+                            <span class="total-label">Subtotal (Services):</span>
+                            <span class="total-value">€@totalServices.ToString("F2")</span>
+                        </div>
+                        <div class="total-row grand-total">
+                            <span class="total-label">Grand Total:</span>
+                            <span class="total-value">€@grandTotal.ToString("F2")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="invoice-actions">
+                <button onclick="downloadInvoice()" class="invoice-download-button">Download Invoice</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function downloadInvoice() {
+            // Create a new window with the invoice content
+            const invoiceContent = document.getElementById('invoiceContent').innerHTML;
+            const printWindow = window.open('', '_blank');
+            
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Hotel Invoice</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; }
+                        .invoice-header { border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 20px; }
+                        .invoice-title { font-size: 24px; margin-bottom: 10px; }
+                        .invoice-info { margin-top: 10px; }
+                        .invoice-info p { margin: 5px 0; }
+                        .invoice-section-title { font-size: 18px; margin-top: 30px; margin-bottom: 15px; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
+                        .invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+                        .invoice-table th, .invoice-table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        .invoice-table th { background-color: #f2f2f2; font-weight: bold; }
+                        .invoice-footer { margin-top: 30px; border-top: 2px solid #333; padding-top: 20px; }
+                        .invoice-totals { margin-left: auto; width: 300px; }
+                        .total-row { display: flex; justify-content: space-between; padding: 5px 0; }
+                        .grand-total { font-weight: bold; font-size: 18px; border-top: 1px solid #333; padding-top: 10px; margin-top: 10px; }
+                        .no-items { color: #666; font-style: italic; }
+                    </style>
+                </head>
+                <body>
+                    ${invoiceContent}
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.print();
+        }
+    </script>
+}
+

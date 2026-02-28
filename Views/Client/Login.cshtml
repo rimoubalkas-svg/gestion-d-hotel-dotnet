@@ -1,0 +1,38 @@
+@model HotelManagement.Models.ClientLoginViewModel
+@{
+    ViewData["Title"] = "Client Login";
+}
+
+<div class="client-login-container">
+    <div class="client-login-content">
+        <h2 class="client-login-title">Access your account to book rooms, view reservations, and enjoy our services.</h2>
+        
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success" style="background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <form asp-action="Login" asp-controller="Client" method="post" class="login-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger" style="color: red; margin-bottom: 15px;"></div>
+            
+            <div class="form-group">
+                <label asp-for="UsernameOrEmail">Username OR Email</label>
+                <input asp-for="UsernameOrEmail" class="form-input" />
+                <span asp-validation-for="UsernameOrEmail" class="text-danger" style="color: red;"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" class="form-input" />
+                <span asp-validation-for="Password" class="text-danger" style="color: red;"></span>
+            </div>
+            <button type="submit" class="login-button">Login</button>
+        </form>
+        <p class="no-account-text">
+            <a href="@Url.Action("Register", "Client")" class="account-link">Don't have an account?</a>
+        </p>
+    </div>
+</div>
+
+

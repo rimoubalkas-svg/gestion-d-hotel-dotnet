@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <h2 class="dashboard-sidebar-title">Admin Dashboard</h2>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <!-- Sidebar items will be added here -->
+                <li class="dashboard-nav-item">
+                    <a href="#" class="dashboard-nav-link">Menu Item 1</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Admin" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <p class="dashboard-welcome-text">Welcome to the Admin Dashboard. Manage your hotel system from here.</p>
+        </div>
+    </div>
+</div>
+

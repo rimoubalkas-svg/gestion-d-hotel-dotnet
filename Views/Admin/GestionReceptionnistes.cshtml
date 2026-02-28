@@ -1,0 +1,72 @@
+@model HotelManagement.Models.ReceptionnisteRegisterViewModel
+@{
+    ViewData["Title"] = "Gestion des réceptionnistes";
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <h2 class="dashboard-sidebar-title">Admin Dashboard</h2>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionChambres", "Admin")" class="dashboard-nav-link">Gestion des chambres</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionServices", "Admin")" class="dashboard-nav-link">Gestion des services</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReservations", "Admin")" class="dashboard-nav-link">Gestion des réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReceptionnistes", "Admin")" class="dashboard-nav-link active">Gestion des réceptionnistes</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ListeUtilisateurs", "Admin")" class="dashboard-nav-link">Liste des utilisateurs</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Admin" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <h2 class="dashboard-welcome-text" style="margin-bottom: 2rem;">Créer un compte réceptionniste</h2>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success" style="background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            <form asp-action="GestionReceptionnistes" asp-controller="Admin" method="post" class="admin-form">
+                <div asp-validation-summary="ModelOnly" class="text-danger" style="color: red; margin-bottom: 15px;"></div>
+
+                <div class="form-group">
+                    <label asp-for="ReceptionnisteId">ID Réceptionniste</label>
+                    <input asp-for="ReceptionnisteId" class="form-input" placeholder="Entrez l'ID du réceptionniste" />
+                    <span asp-validation-for="ReceptionnisteId" class="text-danger" style="color: red;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Email">Email</label>
+                    <input asp-for="Email" type="email" class="form-input" placeholder="Entrez l'email" />
+                    <span asp-validation-for="Email" class="text-danger" style="color: red;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password">Mot de passe</label>
+                    <input asp-for="Password" type="password" class="form-input" placeholder="Entrez le mot de passe" />
+                    <span asp-validation-for="Password" class="text-danger" style="color: red;"></span>
+                </div>
+
+                <button type="submit" class="login-button" style="margin-top: 1rem;">Créer le compte</button>
+            </form>
+        </div>
+    </div>
+</div>
+

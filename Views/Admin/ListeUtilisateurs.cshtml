@@ -1,0 +1,195 @@
+@{
+    ViewData["Title"] = "Liste des utilisateurs";
+    var users = ViewBag.Users as List<HotelManagement.Models.UserWithRoleViewModel> ?? new List<HotelManagement.Models.UserWithRoleViewModel>();
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <h2 class="dashboard-sidebar-title">Admin Dashboard</h2>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionChambres", "Admin")" class="dashboard-nav-link">Gestion des chambres</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionServices", "Admin")" class="dashboard-nav-link">Gestion des services</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReservations", "Admin")" class="dashboard-nav-link">Gestion des réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReceptionnistes", "Admin")" class="dashboard-nav-link">Gestion des réceptionnistes</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ListeUtilisateurs", "Admin")" class="dashboard-nav-link active">Liste des utilisateurs</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Admin" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <h2 class="dashboard-welcome-text" style="margin-bottom: 2rem;">Liste des utilisateurs (Clients & Réceptionnistes)</h2>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success" style="background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-error" style="background-color: #f44336; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+
+            @if (users.Any())
+            {
+                <div class="users-table-container">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>ID/Username</th>
+                                <th>Email</th>
+                                <th>Rôle</th>
+                                <th>Date de création</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in users)
+                            {
+                                <tr>
+                                    <td>@user.UserName</td>
+                                    <td>@user.Email</td>
+                                    <td>
+                                        <span class="role-badge @(user.Role == "Receptionniste" ? "role-receptionniste" : "role-client")">
+                                            @user.Role
+                                        </span>
+                                    </td>
+                                    <td>@user.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        <form asp-action="DeleteUser" asp-controller="Admin" method="post" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="userId" value="@user.Id" />
+                                            <button type="submit" class="delete-user-button">Supprimer</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p style="color: white; text-align: center; margin-top: 2rem;">Aucun utilisateur trouvé.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .users-table-container {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 1.5rem;
+        backdrop-filter: blur(10px);
+        overflow-x: auto;
+    }
+
+    .users-table {
+        width: 100%;
+        border-collapse: collapse;
+        color: white;
+    }
+
+    .users-table thead {
+        background: rgba(212, 175, 55, 0.3);
+    }
+
+    .users-table th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.5);
+    }
+
+    .users-table td {
+        padding: 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .users-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 0.4rem 0.8rem;
+        border-radius: 5px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .role-receptionniste {
+        background: rgba(33, 150, 243, 0.3);
+        color: #64B5F6;
+        border: 1px solid rgba(33, 150, 243, 0.5);
+    }
+
+    .role-client {
+        background: rgba(76, 175, 80, 0.3);
+        color: #81C784;
+        border: 1px solid rgba(76, 175, 80, 0.5);
+    }
+
+    .delete-user-button {
+        background: rgba(244, 67, 54, 0.3);
+        color: #ff6b6b;
+        border: 1px solid rgba(244, 67, 54, 0.5);
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .delete-user-button:hover {
+        background: rgba(244, 67, 54, 0.5);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .admin-form {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 2rem;
+        border-radius: 10px;
+        backdrop-filter: blur(10px);
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    @@media (max-width: 768px) {
+        .users-table-container {
+            padding: 1rem;
+        }
+
+        .users-table {
+            font-size: 0.9rem;
+        }
+
+        .users-table th,
+        .users-table td {
+            padding: 0.75rem 0.5rem;
+        }
+    }
+</style>
+

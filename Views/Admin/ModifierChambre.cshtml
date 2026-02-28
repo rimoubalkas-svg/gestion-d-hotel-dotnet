@@ -1,0 +1,185 @@
+@model HotelManagement.Models.RoomViewModel
+@{
+    ViewData["Title"] = "Modifier une chambre";
+}
+
+<div class="client-dashboard-container">
+    <div class="dashboard-sidebar">
+        <h2 class="dashboard-sidebar-title">Admin Dashboard</h2>
+        <nav class="dashboard-nav">
+            <ul class="dashboard-nav-list">
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionChambres", "Admin")" class="dashboard-nav-link">Gestion des chambres</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionServices", "Admin")" class="dashboard-nav-link">Gestion des services</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReservations", "Admin")" class="dashboard-nav-link">Gestion des réservations</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("GestionReceptionnistes", "Admin")" class="dashboard-nav-link">Gestion des réceptionnistes</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <a href="@Url.Action("ListeUtilisateurs", "Admin")" class="dashboard-nav-link">Liste des utilisateurs</a>
+                </li>
+                <li class="dashboard-nav-item">
+                    <form asp-action="Logout" asp-controller="Admin" method="post" style="margin: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dashboard-nav-link dashboard-nav-link-logout">Déconnexion</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="dashboard-main-content">
+        <div class="dashboard-content-wrapper">
+            <h2 class="dashboard-welcome-text" style="margin-bottom: 2rem;">Modifier la chambre</h2>
+
+            <form asp-action="ModifierChambre" asp-controller="Admin" method="post" class="admin-form" enctype="multipart/form-data">
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger" style="color: red; margin-bottom: 15px;"></div>
+
+                <div class="form-group">
+                    <label asp-for="RoomId">ID de la chambre</label>
+                    <input asp-for="RoomId" class="form-input" placeholder="Ex: A1, C4, B7" />
+                    <span asp-validation-for="RoomId" class="text-danger" style="color: red;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="RoomName">Nom de la chambre</label>
+                    <input asp-for="RoomName" class="form-input" placeholder="Ex: Room A1" />
+                    <span asp-validation-for="RoomName" class="text-danger" style="color: red;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="PricePerNight">Prix par nuit (€)</label>
+                    <input asp-for="PricePerNight" type="number" min="1" class="form-input" placeholder="Ex: 245" />
+                    <span asp-validation-for="PricePerNight" class="text-danger" style="color: red;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Category">Catégorie</label>
+                    <select asp-for="Category" class="form-input form-select">
+                        <option value="">Sélectionnez une catégorie</option>
+                        <option value="Premium">Premium</option>
+                        <option value="Comfort">Comfort</option>
+                        <option value="Luxurious Suite">Luxurious Suite</option>
+                        <option value="Deluxe">Deluxe</option>
+                        <option value="Standard">Standard</option>
+                        <option value="Luxury Suite">Luxury Suite</option>
+                    </select>
+                    <span asp-validation-for="Category" class="text-danger" style="color: red;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Image</label>
+                    <div style="margin-bottom: 0.5rem;">
+                        <img src="~/images/@Model.Image" alt="Current image" style="max-width: 200px; max-height: 150px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.3);" />
+                        <p style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem; margin-top: 0.5rem;">Image actuelle: @Model.Image</p>
+                    </div>
+                    <input type="file" name="imageFile" accept="image/*" class="form-input form-file" />
+                    <small style="color: rgba(255, 255, 255, 0.7); display: block; margin-top: 0.5rem;">
+                        Laissez vide pour conserver l'image actuelle. Formats acceptés: JPG, PNG, GIF, etc.
+                    </small>
+                    <input type="hidden" asp-for="Image" id="imageFileName" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Status">Statut</label>
+                    <select asp-for="Status" class="form-input form-select">
+                        <option value="available">Disponible</option>
+                        <option value="maintenance">En maintenance</option>
+                    </select>
+                    <span asp-validation-for="Status" class="text-danger" style="color: red;"></span>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="submit" class="login-button">Enregistrer les modifications</button>
+                    <a href="@Url.Action("GestionChambres", "Admin")" class="cancel-button">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .cancel-button {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 0.75rem 1.5rem;
+        border-radius: 5px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .cancel-button:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .form-select {
+        background: rgba(0, 0, 0, 0.7) !important;
+        color: white !important;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .form-select option {
+        background: rgba(0, 0, 0, 0.9) !important;
+        color: white !important;
+        padding: 0.5rem;
+    }
+
+    .form-select:focus {
+        background: rgba(0, 0, 0, 0.8) !important;
+        color: white !important;
+        outline: none;
+        border-color: #d4af37;
+    }
+
+    .form-file {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 0.75rem;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .form-file::-webkit-file-upload-button {
+        background: rgba(212, 175, 55, 0.3);
+        color: #d4af37;
+        border: 1px solid #d4af37;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        margin-right: 1rem;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .form-file::-webkit-file-upload-button:hover {
+        background: rgba(212, 175, 55, 0.5);
+        color: white;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.querySelector('input[type="file"]');
+        const hiddenInput = document.getElementById('imageFileName');
+        
+        if (fileInput && hiddenInput) {
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files.length > 0) {
+                    const fileName = e.target.files[0].name;
+                    hiddenInput.value = fileName;
+                }
+            });
+        }
+    });
+</script>
+
